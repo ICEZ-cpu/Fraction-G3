@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 3: Fractions — Interactive Study Notes, Quiz & Game</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #eef2ff 100%);
+      min-height: 100vh;
+    }
+
+    /* Clean stacked mathematical fraction styling */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin: 0 0.2em;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .frac .top {
+      border-bottom: 2px solid currentColor;
+      padding: 0 0.28em 0.08em 0.28em;
+      min-width: 1.3em;
+      text-align: center;
+    }
+    .frac .bot {
+      padding: 0.08em 0.28em 0 0.28em;
+      min-width: 1.3em;
+      text-align: center;
+    }
+    .frac-lg {
+      font-size: 1.25rem;
+    }
+    .frac-xl {
+      font-size: 1.65rem;
+    }
+    .frac-sm {
+      font-size: 0.9rem;
+    }
+
+    /* Smooth tab & card transitions */
+    .tab-panel {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pulse highlight for valid game cells */
+    .cell-highlight {
+      box-shadow: 0 0 0 3px #f59e0b;
+      animation: pulseBorder 1.5s infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.7); }
+      50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.25); }
+    }
+
+    /* Custom counter discs for Three in a Row */
+    .counter-red {
+      background: radial-gradient(circle at 30% 30%, #fb7185, #e11d48 65%, #9f1239);
+      box-shadow: inset 0 -3px 6px rgba(0,0,0,0.25), 0 4px 10px rgba(225,29,72,0.4);
+    }
+    .counter-blue {
+      background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb 65%, #1e3a8a);
+      box-shadow: inset 0 -3px 6px rgba(0,0,0,0.25), 0 4px 10px rgba(37,99,235,0.4);
+    }
+    .win-cell {
+      animation: winBounce 0.6s ease-in-out infinite alternate;
+      border-color: #10b981 !important;
+      background-color: #ecfdf5 !important;
+    }
+    @keyframes winBounce {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-extrabold shadow-md">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16M12 4a2 2 0 100 4 2 2 0 000-4zm0 12a2 2 0 100 4 2 2 0 000-4z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Unit 3: Fractions</h1>
+          <p class="text-xs text-slate-500 font-medium">Interactive Notes, Challenge Quiz & Three in a Row</p>
+        </div>
+      </div>
+
+      <!-- Tab Switcher -->
+      <nav class="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto justify-center" role="tablist">
+        <button id="tab-btn-notes" onclick="switchTab('notes')" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          Study Notes
+        </button>
+        <button id="tab-btn-quiz" onclick="switchTab('quiz')" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Challenge Quiz
+        </button>
+        <button id="tab-btn-game" onclick="switchTab('game')" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Three in a Row
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: INTERACTIVE STUDY NOTES ==================== -->
+    <section id="panel-notes" class="tab-panel space-y-6">
+      <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider mb-3">My Notes — Summary</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Mastering Fractions</h2>
+        <p class="text-indigo-100 max-w-2xl text-sm sm:text-base">
+          Review the core rules from your textbook with crisp visual models before tackling the harder quiz and the Three in a Row game board!
+        </p>
+      </div>
+
+      <!-- Grid of Note Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Card 1: Numerator & Denominator -->
+        <article class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-bold text-slate-900">1. Numerator & Denominator</h3>
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700">Basics</span>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">
+              In a fraction, the number at the top is the <strong class="text-indigo-700">numerator</strong> (parts shaded/selected). The number at the bottom is the <strong class="text-emerald-700">denominator</strong> (total equal parts in 1 whole).
+            </p>
+            <div class="flex items-center justify-center gap-6 bg-slate-50 rounded-xl p-4 mb-4 border border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="frac frac-xl text-slate-900">
+                  <span class="top text-indigo-600">3</span>
+                  <span class="bot text-emerald-600">4</span>
+                </span>
+                <div class="text-xs font-semibold space-y-1.5 ml-1">
+                  <div class="text-indigo-600 flex items-center gap-1">← Numerator (shaded parts)</div>
+                  <div class="text-emerald-600 flex items-center gap-1">← Denominator (total equal parts)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- HD SVG Number Line & Fraction Bar -->
+          <div class="space-y-3">
+            <div id="note-svg-bar" class="w-full"></div>
+            <div id="note-svg-numline" class="w-full"></div>
+          </div>
+        </article>
+
+        <!-- Card 2: Equivalent Fractions -->
+        <article class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-bold text-slate-900">2. Equivalent Fractions</h3>
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700">Multiply / Divide</span>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">
+              <strong>Equivalent fractions</strong> are equal fractions with different numerators and denominators. To find one, <strong>multiply or divide</strong> the numerator and denominator by the <em>same number</em>.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <div class="bg-indigo-50/70 rounded-xl p-3 text-center border border-indigo-100">
+                <div class="text-xs font-bold text-indigo-700 mb-1">× 2 (top & bottom)</div>
+                <div class="flex items-center justify-center gap-2 text-slate-800">
+                  <span class="frac frac-lg"><span class="top">1</span><span class="bot">2</span></span>
+                  <span class="font-bold">=</span>
+                  <span class="frac frac-lg"><span class="top">2</span><span class="bot">4</span></span>
+                  <span class="font-bold">=</span>
+                  <span class="frac frac-lg"><span class="top">4</span><span class="bot">8</span></span>
+                </div>
+              </div>
+              <div class="bg-emerald-50/70 rounded-xl p-3 text-center border border-emerald-100">
+                <div class="text-xs font-bold text-emerald-700 mb-1">÷ 3 (simplifying)</div>
+                <div class="flex items-center justify-center gap-2 text-slate-800">
+                  <span class="frac frac-lg"><span class="top">3</span><span class="bot">6</span></span>
+                  <span class="font-bold">=</span>
+                  <span class="frac frac-lg"><span class="top">1</span><span class="bot">2</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- HD SVG Equivalent Strips -->
+          <div id="note-svg-equiv" class="w-full space-y-2"></div>
+        </article>
+
+        <!-- Card 3: Comparing Fractions -->
+        <article class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-bold text-slate-900">3. Comparing Fractions</h3>
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-sky-50 text-sky-700">Common Denominator</span>
+            </div>
+            <p class="text-sm text-slate-600 mb-3">
+              To compare fractions with different denominators, first change them to fractions with the <strong>same denominator</strong>. Then compare the numerators.
+            </p>
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 mb-4 text-sm space-y-2">
+              <div class="font-semibold text-slate-800">Which is greater, <span class="frac frac-sm"><span class="top">1</span><span class="bot">2</span></span> or <span class="frac frac-sm"><span class="top">4</span><span class="bot">10</span></span>?</div>
+              <div class="text-slate-600">
+                Change <span class="frac frac-sm"><span class="top">1</span><span class="bot">2</span></span> = <span class="frac frac-sm text-indigo-700"><span class="top">5</span><span class="bot">10</span></span> (multiply top & bottom by 5).
+              </div>
+              <div class="text-slate-700">
+                Since <span class="frac frac-sm text-indigo-700"><span class="top">5</span><span class="bot">10</span></span> is greater than <span class="frac frac-sm text-rose-600"><span class="top">4</span><span class="bot">10</span></span>, <strong><span class="frac frac-sm text-indigo-700"><span class="top">1</span><span class="bot">2</span></span> is the greater fraction.</strong>
+              </div>
+            </div>
+          </div>
+          <!-- HD SVG Compare Visual -->
+          <div id="note-svg-compare" class="w-full"></div>
+        </article>
+
+        <!-- Card 4: Adding & Subtracting Fractions -->
+        <article class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-bold text-slate-900">4. Adding & Subtracting</h3>
+              <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-rose-50 text-rose-700">Simplify Answers</span>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">
+              Never add or subtract denominators directly! Change the fractions to have the <strong>same denominator</strong>, calculate the numerators, and express the answer in its <strong>simplest form</strong>.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Addition Example -->
+              <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+                <div class="text-xs font-bold uppercase text-emerald-700 mb-2">Addition Example</div>
+                <div class="space-y-2 text-sm font-medium text-slate-800">
+                  <div><span class="frac frac-sm"><span class="top">1</span><span class="bot">12</span></span> + <span class="frac frac-sm"><span class="top">2</span><span class="bot">3</span></span> = <span class="frac frac-sm"><span class="top">1</span><span class="bot">12</span></span> + <span class="frac frac-sm"><span class="top">8</span><span class="bot">12</span></span></div>
+                  <div class="pl-12">= <span class="frac frac-sm"><span class="top">9</span><span class="bot">12</span></span></div>
+                  <div class="pl-12 text-emerald-700 font-bold">= <span class="frac frac-sm"><span class="top">3</span><span class="bot">4</span></span> (simplest form)</div>
+                </div>
+              </div>
+              <!-- Subtraction Example -->
+              <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-4">
+                <div class="text-xs font-bold uppercase text-rose-700 mb-2">Subtraction Example</div>
+                <div class="space-y-2 text-sm font-medium text-slate-800">
+                  <div><span class="frac frac-sm"><span class="top">4</span><span class="bot">5</span></span> − <span class="frac frac-sm"><span class="top">3</span><span class="bot">10</span></span> = <span class="frac frac-sm"><span class="top">8</span><span class="bot">10</span></span> − <span class="frac frac-sm"><span class="top">3</span><span class="bot">10</span></span></div>
+                  <div class="pl-12">= <span class="frac frac-sm"><span class="top">5</span><span class="bot">10</span></span></div>
+                  <div class="pl-12 text-rose-700 font-bold">= <span class="frac frac-sm"><span class="top">1</span><span class="bot">2</span></span> (simplest form)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Tip: Always check if top & bottom share a common factor!</span>
+            <button onclick="switchTab('quiz')" class="text-indigo-600 font-bold hover:underline">Start Quiz →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CHALLENGING QUIZ ==================== -->
+    <section id="panel-quiz" class="tab-panel hidden">
+      <!-- Quiz Header & Progress -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Challenge Quiz — Unit 3: Fractions</h2>
+            <p class="text-xs sm:text-sm text-slate-500">25 progressively harder questions matching every module topic with HD visuals</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-700 text-sm font-bold">
+              Score: <span id="quiz-score">0</span> / <span id="quiz-total">25</span>
+            </div>
+            <div class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">
+              Q<span id="quiz-current-num">1</span> of 25
+            </div>
+          </div>
+        </div>
+        <!-- Animated Progress Bar -->
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-all duration-500 ease-out" style="width: 4%;"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Active Question Container -->
+      <div id="quiz-card" class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 max-w-4xl mx-auto">
+        <div class="flex items-center justify-between mb-4">
+          <span id="q-difficulty-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-100 text-amber-800">Medium</span>
+          <span id="q-topic-badge" class="text-xs font-semibold text-slate-500">Topic</span>
+        </div>
+
+        <h3 id="q-prompt" class="text-lg sm:text-xl font-bold text-slate-900 mb-5 leading-snug"></h3>
+
+        <!-- HD SVG Visual Container -->
+        <div id="q-visual" class="w-full bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-6 mb-6 flex items-center justify-center overflow-x-auto"></div>
+
+        <!-- Answer Options (Multiple Choice) -->
+        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5"></div>
+
+        <!-- Input Mode Container (used for fraction input questions) -->
+        <div id="q-input-area" class="hidden mb-5">
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 bg-indigo-50/60 border border-indigo-100 rounded-xl p-5">
+            <span class="text-sm font-semibold text-slate-700">Enter your answer in simplest form:</span>
+            <div class="flex items-center gap-2">
+              <div class="flex flex-col items-center">
+                <input id="q-input-num" type="number" placeholder="Num" class="w-20 text-center font-bold text-lg p-2 rounded-lg border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none bg-white" />
+                <div class="w-20 h-0.5 bg-slate-800 my-1.5"></div>
+                <input id="q-input-den" type="number" placeholder="Den" class="w-20 text-center font-bold text-lg p-2 rounded-lg border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none bg-white" />
+              </div>
+            </div>
+            <button id="q-input-submit" onclick="checkInputAnswer()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+              Check Answer
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Box -->
+        <div id="q-feedback" class="hidden rounded-xl p-4 sm:p-5 mb-5 border text-sm sm:text-base"></div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-end">
+          <button id="q-next-btn" onclick="nextQuestion()" class="hidden px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold shadow-md transition">
+            Next Question →
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Final Results Card -->
+      <div id="quiz-results" class="hidden bg-white rounded-2xl p-8 sm:p-10 shadow-md border border-slate-200 max-w-2xl mx-auto text-center">
+        <div class="w-20 h-20 mx-auto rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mb-4 text-3xl font-extrabold" id="result-emoji">🏆</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Quiz Complete!</h2>
+        <p class="text-slate-600 mb-6" id="result-message">Great effort mastering Unit 3: Fractions.</p>
+        <div class="text-4xl font-extrabold text-indigo-600 mb-6">
+          <span id="final-score">0</span> / 25
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow transition">
+            Try Again
+          </button>
+          <button onclick="switchTab('game')" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow transition">
+            Play Three in a Row →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: THREE IN A ROW GAME ==================== -->
+    <section id="panel-game" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Sidebar: Controls & Active Card -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-lg font-extrabold text-slate-900">Three in a Row</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Fun with Maths</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              Draw a simplified fraction card, then click an <strong>equivalent fraction</strong> on the 5×5 board to place your counter. You can replace your opponent's counter! First to get <strong>3 in a row</strong> wins.
+            </p>
+
+            <!-- Mode Selector -->
+            <div class="flex bg-slate-100 p-1 rounded-xl mb-4">
+              <button id="mode-ai" onclick="setGameMode('ai')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm">vs Computer</button>
+              <button id="mode-2p" onclick="setGameMode('2p')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition text-slate-600">2 Players</button>
+            </div>
+
+            <!-- Turn Indicator -->
+            <div id="turn-banner" class="flex items-center justify-between p-3 rounded-xl border-2 border-rose-200 bg-rose-50 mb-4">
+              <div class="flex items-center gap-2.5">
+                <div id="turn-dot" class="w-5 h-5 rounded-full counter-red"></div>
+                <span id="turn-text" class="text-sm font-bold text-rose-800">Red Player's Turn</span>
+              </div>
+              <button onclick="resetGame()" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline">Reset</button>
+            </div>
+
+            <!-- Drawn Fraction Card -->
+            <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl p-5 text-center text-white shadow-inner mb-4">
+              <div class="text-xs uppercase tracking-widest text-indigo-300 font-semibold mb-2">Current Fraction Card</div>
+              <div id="drawn-card-display" class="min-h-[82px] flex items-center justify-center">
+                <span class="text-sm text-indigo-200 italic">Click "Draw Card" to start!</span>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="btn-draw-card" onclick="drawCard()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm shadow-md transition">
+                Draw Card
+              </button>
+              <button id="btn-toggle-hint" onclick="toggleHint()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition" title="Highlight equivalent fractions">
+                Hint
+              </button>
+            </div>
+
+            <!-- Game Status / Feedback -->
+            <div id="game-message" class="mt-4 text-xs font-semibold text-center text-slate-600 min-h-[20px]"></div>
+          </div>
+        </div>
+
+        <!-- Right Side: 5x5 Textbook Game Board -->
+        <div class="lg:col-span-8">
+          <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Textbook 5×5 Game Board (Unit 3, p. 56)</span>
+              <div class="flex items-center gap-3 text-xs font-semibold">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full counter-red inline-block"></span> Red: <b id="count-red">0</b></span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full counter-blue inline-block"></span> Blue: <b id="count-blue">0</b></span>
+              </div>
+            </div>
+            <div id="game-board" class="grid grid-cols-5 gap-2 sm:gap-3"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ============================================================
+    // 1. NAVIGATION & FORMATTING HELPERS
+    // ============================================================
+    function switchTab(tabName) {
+      const tabs = ['notes', 'quiz', 'game'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (!panel || !btn) return;
+        const isActive = t === tabName;
+        panel.classList.toggle('hidden', !isActive);
+        btn.className = isActive
+          ? 'tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm'
+          : 'tab-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      });
+    }
+
+    function fracHTML(num, den, sizeClass = 'frac-lg') {
+      return `<span class="frac ${sizeClass}"><span class="top">${num}</span><span class="bot">${den}</span></span>`;
+    }
+
+    // ============================================================
+    // 2. HD INLINE SVG VISUAL GENERATORS
+    // ============================================================
+    function svgFractionBar(shaded, total, color = '#6366f1', label = '', height = 36) {
+      const width = 520;
+      const barX = 72;
+      const barW = width - barX - 16;
+      const cellW = barW / total;
+      let cells = '';
+      for (let i = 0; i < total; i++) {
+        const x = barX + i * cellW;
+        const fill = i < shaded ? color : '#ffffff';
+        cells += `<rect x="${x.toFixed(2)}" y="4" width="${cellW.toFixed(2)}" height="${height}" fill="${fill}" stroke="#334155" stroke-width="1.5" />`;
+      }
+      return `
+        <svg viewBox="0 0 ${width} ${height + 8}" class="w-full h-auto rounded-lg" role="img" aria-label="${label || shaded + ' of ' + total}">
+          <text x="8" y="${(height / 2) + 9}" font-size="13" font-weight="700" fill="#334155">${label}</text>
+          ${cells}
+        </svg>`;
+    }
+
+    function svgNumberLine(parts, highlights = [], showAllLabels = false, targetIndex = null) {
+      const width = 560;
+      const height = 84;
+      const left = 36;
+      const right = width - 36;
+      const span = right - left;
+      const y = 42;
+      let ticks = `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="#1e293b" stroke-width="2.5" />`;
+      for (let i = 0; i <= parts; i++) {
+        const x = left + (i / parts) * span;
+        const isEnd = i === 0 || i === parts;
+        const tickH = isEnd ? 18 : 11;
+        ticks += `<line x1="${x.toFixed(2)}" y1="${(y - tickH).toFixed(2)}" x2="${x.toFixed(2)}" y2="${(y + tickH).toFixed(2)}" stroke="#1e293b" stroke-width="${isEnd ? 2.5 : 1.5}" />`;
+        if (i === 0) {
+          ticks += `<text x="${x}" y="${y + 34}" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">0</text>`;
+        } else if (i === parts) {
+          ticks += `<text x="${x}" y="${y + 34}" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1</text>`;
+        } else if (showAllLabels) {
+          ticks += `<text x="${x}" y="${y + 32}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${i}/${parts}</text>`;
+        }
+        if (highlights.includes(i)) {
+          const isTarget = targetIndex === i;
+          ticks += `<circle cx="${x.toFixed(2)}" cy="${y}" r="7.5" fill="${isTarget ? '#e11d48' : '#4f46e5'}" stroke="#ffffff" stroke-width="2" />`;
+          if (isTarget) {
+            ticks += `<text x="${x}" y="${y - 16}" text-anchor="middle" font-size="13" font-weight="800" fill="#e11d48">?</text>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${width} ${height}" class="w-full h-auto" role="img" aria-label="Number line divided into ${parts} parts">${ticks}</svg>`;
+    }
+
+    function svgPieChart(shaded, total, color = '#6366f1', size = 120) {
+      const cx = size / 2;
+      const cy = size / 2;
+      const r = size / 2 - 6;
+      let slices = '';
+      for (let i = 0; i < total; i++) {
+        const a1 = (i / total) * Math.PI * 2 - Math.PI / 2;
+        const a2 = ((i + 1) / total) * Math.PI * 2 - Math.PI / 2;
+        const x1 = cx + r * Math.cos(a1);
+        const y1 = cy + r * Math.sin(a1);
+        const x2 = cx + r * Math.cos(a2);
+        const y2 = cy + r * Math.sin(a2);
+        const largeArc = (a2 - a1) > Math.PI ? 1 : 0;
+        const fill = i < shaded ? color : '#ffffff';
+        slices += `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${fill}" stroke="#1e293b" stroke-width="1.5" />`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="shrink-0" role="img" aria-label="Pie chart ${shaded} of ${total}">${slices}</svg>`;
+    }
+
+    function svgShadedGrid(rows, cols, shaded, color = '#0ea5e9') {
+      const cell = 36;
+      const pad = 6;
+      const width = cols * cell + pad * 2;
+      const height = rows * cell + pad * 2;
+      let rects = '';
+      let count = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const fill = count < shaded ? color : '#ffffff';
+          rects += `<rect x="${pad + c * cell}" y="${pad + r * cell}" width="${cell}" height="${cell}" fill="${fill}" stroke="#334155" stroke-width="1.5" />`;
+          count++;
+        }
+      }
+      return `<svg viewBox="0 0 ${width} ${height}" class="max-w-md w-full h-auto" role="img" aria-label="Grid with ${shaded} of ${rows * cols} shaded">${rects}</svg>`;
+    }
+
+    function initNoteVisuals() {
+      const barEl = document.getElementById('note-svg-bar');
+      const numEl = document.getElementById('note-svg-numline');
+      const eqEl = document.getElementById('note-svg-equiv');
+      const cmpEl = document.getElementById('note-svg-compare');
+
+      if (barEl) barEl.innerHTML = svgFractionBar(3, 4, '#4f46e5', '3/4', 28);
+      if (numEl) numEl.innerHTML = svgNumberLine(4, [1, 2, 3], true);
+      if (eqEl) {
+        eqEl.innerHTML =
+          svgFractionBar(1, 2, '#6366f1', '1/2', 22) +
+          svgFractionBar(2, 4, '#8b5cf6', '2/4', 22) +
+          svgFractionBar(4, 8, '#a855f7', '4/8', 22);
+      }
+      if (cmpEl) {
+        cmpEl.innerHTML =
+          svgFractionBar(5, 10, '#4f46e5', '1/2', 24) +
+          svgFractionBar(4, 10, '#e11d48', '4/10', 24);
+      }
+    }
+
+    // ============================================================
+    // 3. CHALLENGE QUIZ (25 HARDER QUESTIONS MATCHING THE MODULE)
+    // ============================================================
+    const quizQuestions = [
+      // --- Topic 1: Numerator, Denominator & Number Lines (p. 38–39) ---
+      {
+        type: 'mcq',
+        difficulty: 'Hard',
+        topic: 'Number Line',
+        prompt: 'What fraction belongs at the red dot (?) on this number line?',
+        visual: () => svgNumberLine(10, [7], false, 7),
+        options: [
+          { label: fracHTML(7, 10, 'frac-lg'), value: '7/10' },
+          { label: fracHTML(3, 10, 'frac-lg'), value: '3/10' },
+          { label: fracHTML(7, 9, 'frac-lg'), value: '7/9' },
+          { label: fracHTML(4, 5, 'frac-lg'), value: '4/5' }
+        ],
+        answer: '7/10',
+        explanation: 'There are <strong>10 equal intervals</strong> between 0 and 1. The red dot is at the <strong>7th mark</strong>, so the fraction is <strong>7/10</strong>.'
+      },
+      {
+        type: 'mcq',
+        difficulty: 'Hard',
+        topic: 'Shaded Grids',
+        prompt: 'What fraction of this 4 × 5 grid is shaded? Express in its <strong>simplest form</strong>.',
+        visual: () => svgShadedGrid(4, 5, 12, '#0ea5e9'),
+        options: [
+          { label: fracHTML(12, 20, 'frac-lg'), value: '12/20' },
+          { label: fracHTML(3, 5, 'frac-lg'), value: '3/5' },
+          { label: fracHTML(2, 5, 'frac-lg'), value: '2/5' },
+          { label: fracHTML(3, 4, 'frac-lg'), value: '3/4' }
+        ],
+        answer: '3/5',
+        explanation: '12 out of 20 squares are shaded (12/20). Divide both by 4: <strong>12 ÷ 4 = 3</strong> and <strong>20 ÷ 4 = 5</strong> → <strong>3/5</strong>.'
+      },
+      {
+        type: 'mcq',
+        difficulty: 'Hard',
+        topic: 'Number Line',
+        prompt: 'Which fraction is located exactly at the red dot (?) on this 12-part number line? (Simplest form)',
+        visual: () => svgNumberLine(12, [9], false, 9),
+        options: [
+          { label: fracHTML(3, 4, 'frac-lg'), value: '3/4' },
+          { label: fracHTML(2, 3, 'frac-lg'), value: '2/3' },
+          { label: fracHTML(5, 6, 'frac-lg'), value: '5/6' },
+          { label: fracHTML(7, 12, 'frac-lg'), value: '7/12' }
+        ],
+        answer: '3/4',
+        explanation: 'The red dot is at 9/12. Divide numerator and denominator by 3: <strong>9 ÷ 3 = 3</strong> and <strong>12 ÷ 3 = 4</strong> → <strong>3/4</strong>.'
+      },
+      // --- Topic 2: Same Numerator & Ordering (p. 40) ---
+      {
+        type: 'mcq',
+        difficulty: 'Hard',
+        topic: 'Same Numerator',
+        prompt: 'Arrange these fractions from <strong>smallest to greatest</strong>: ' + fracHTML(5, 8, 'frac-sm') + ', ' + fracHTML(5, 12, 'frac-sm') + ', ' + fracHTML(5, 6, 'frac-sm'),
+        visual: () => `<div class="space-y-2 w-full">${svgFractionBar(5, 8, '#6366f1', '5/8', 32)}${svgFractionBar(5, 12, '#0ea5e9', '5/12', 32)}${svgFractionBar(5, 6, '#f59e0b', '5/6', 32)}</div>`,
+        options: [
+          { label: `${fracHTML(5,12,'frac-sm')}, ${fracHTML(5,8,'frac-sm')}, ${fracHTML(5,6,'frac-sm')}`, value: 'A' },
+          { label: `${fracHTML(5,6,'frac-sm')}, ${fracHTML(5,8,'frac-sm')}, ${fracHTML(5,12,'frac-sm')}`, value: 'B' },
+          { label: `${fracHTML(5,8,'frac-sm')}, ${fracHTML(5,12,'frac-sm')}, ${fracHTML(5,6,'frac-sm')}`, value: 'C' },
+          { label: `${fracHTML(5,12,'frac-sm')}, ${fracHTML(5,6,'frac-sm')}, ${fracHTML(5,8,'frac-sm')}`, value: 'D' }
+        ],
+        answer: 'A',
+        explanation: 'When numerators are the same, a <strong>larger denominator means a smaller piece</strong>. So: <strong>5/12 &lt; 5/8 &lt; 5/6</strong>.'
+      },
+      {
+        type: 'mcq',
+        difficulty: 'Hard',
+        topic: 'Same Denominator / Mixed',
+        prompt: 'Arrange from <strong>smallest to greatest</strong>: ' + fracHTML(7, 10, 'frac-sm') + ', ' + fracHTML(9, 10, 'frac-sm') + ', ' + fracHTML(7, 8, 'frac-sm'),
+        visual: () => `<div class="space-y-2 w-full">${svgFractionBar(7, 10, '#f43f5e', '7/10', 32)}${svgFractionBar(9, 10, '#10b981', '9/10', 32)}${svgFractionBar(7, 8, '#6366f1', '7/8', 32)}</div>`,
+        options: [
+          { label: `${fracHTML(7,10,'frac-sm')}, ${fracHTML(7,8,'frac-sm')}, ${fracHTML(9,10,'frac-sm')}`, value: 'A' },
+          { label: `${fracHTML(7,8,'frac-sm')}, ${fracHTML(7,10,'frac-sm')}, ${fracHTML(9,10,'frac-sm')}`, value: 'B' },
+          { label: `${fracHTML(9,10,'frac-sm')}, ${fracHTML(7,8,'frac-sm')}, ${fracHTML(7,10,'frac-sm')}`, value: 'C' },
+          { label: `${fracHTML(7,10,'frac-sm')}, ${fracHTML(9,10,'frac-sm')}, ${fracHTML(7,8,'frac-sm')}`, value: 'D' }
+        ],
+        answer: 'A',
+        explanation: 'Convert to fortieths: <strong>7/10 = 28/40</strong>, <strong>7/8 = 35/40</strong>, <strong>9/10 = 36/40</strong>. So: <strong>7/10, 7/8, 9/10</strong>.'
+      },
+      // --- Topic 3: Equivalent Fractions (p. 42–43) ---
+      {
+        type: 'input',
+        difficulty: 'Hard',
+        topic: 'Equivalent Fractions',
+        prompt: 'Find the missing fraction in simplest form that equals ' + fracHTML(18, 24, 'frac-lg'),
+        visual: () => svgPieChart(18, 24, '#6366f1', 130),
+        answerNum: 3,
+        answerDen: 4,
+        explanation: 'Divide both 18 and 24 by their greatest common factor (6): <strong>18 ÷ 6 = 3</strong> and <strong>24 ÷ 6 = 4</strong> → <strong>3/4</strong>.'
+      },
+      {
+        type: 'mcq',
+        difficulty: 'Hard',
+        topic: 'Equivalent Fractions',
+        prompt: 'Which fraction is equivalent to ' + fracHTML(3, 5, 'frac-sm') + ' and has a denominator of <strong>35</strong>?',
+        visual: () => svgFractionBar(3, 5, '#8b5cf6', '3/5'),
+        options: [
+          { label: fracHTML(15, 35, 'frac-lg'), value: '15/35' },
+          { label: fracHTML(21, 35, 'frac-lg'), value: '21/35' },
+          { label: fracHTML(24, 35, 'frac-lg'), value: '24/35' },
+          { label: fracHTML(18, 35, 'frac-lg'), value: '18/35' }
+        ],
+        answer: '21/35',
+        explanation: '5 × 7 = 35, so multiply the numerator by 7 as well: <strong>3 × 7 = 21</strong> → <strong>21/35</strong>.'
+      },
+      {
+        type: 'mcq',
+        difficulty: 'Challenge',
+        topic: 'Equivalent Fractions',
+        prompt: 'If ' + fracHTML(4, 7, 'frac-sm') + ' = ' + fracHTML('?', 42, 'frac-sm') + ', what is the missing numerator?',
+        visual: () => svgFractionBar(4, 7, '#0ea5e9', '4/7'),
+        options: [
+          { label: '20', value: '20' },
+          { label: '24', value: '24' },
+          { label: '28', value: '28' },
+          { label: '32', value: '32' }
+        ],
+        answer: '24',
+        explanation: '7 × 6 = 42, so multiply numerator 4 by 6: <strong>4 × 6 = 24</strong>.'
+      },
+      // --- Topic 4: Simplifying Fractions (p. 44–45) ---
+      {
+        type: 'mcq',
+        difficulty: 'Hard',
+        topic: 'Simplifying Fractions',
+        prompt: 'Which of the following fractions is <strong>ALREADY</strong> in its simplest form?',
+        visual: () => `<div class="flex flex-wrap justify-center gap-4">${svgPieChart(14, 21, '#f43f5e', 100)}${svgPieChart(15, 25, '#f59e0b', 100)}${svgPieChart(11, 18, '#10b981', 100)}</div>`,
+        options: [
+          { label: fracHTML(14, 21, 'frac-lg'), value: '14/21' },
+          { label: fracHTML(15, 25, 'frac-lg'), value: '15/25' },
+          { label: fracHTML(11, 18, 'frac-lg'), value: '11/18' },
+          { label: fracHTML(18, 27, 'frac-lg'), value: '18/27' }
+        ],
+        answer: '11/18',
+        explanation: '11 is prime and does not divide 18, so <strong>11/18</strong> cannot be simplified further. (14/21 = 2/3, 15/25 = 3/5, 18/27 = 2/3.)'
+      },
+      {
+        type: 'input',
+        difficulty: 'Challenge',
+        topic: 'Simplifying Fractions',
+        prompt: 'Express ' + fracHTML(24, 36, 'frac-lg') + ' in its <strong>simplest form</strong>:',
+        visual: () => svgShadedGrid(4, 9, 24, '#8b5cf6'),
+        answerNum: 2,
+        answerDen: 3,
+        explanation: 'Divide both 24 and 36 by 12: <strong>24 ÷ 12 = 2</strong> and <strong>36 ÷ 12 = 3</strong> → <strong>2/3</strong>.'
+      },
+      {
+        type: 'input',
+        difficulty: 'Challenge',
+        topic: 'Simplifying Fractions',
+        prompt: 'Express ' + fracHTML(18, 45, 'frac-lg') + ' in its <strong>simplest form</strong>:',
+        visual: () => svgFractionBar(18, 45, '#4f46e5', '18/45', 38),
+        answerNum: 2,
+        answerDen: 5,
+        explanation: 'Divide both 18 and 45 by 9: <strong>18 ÷ 9 = 2</strong> and <strong>45 ÷ 9 = 5</strong> → <strong>2/5</strong>.'
+      },
+      // --- Topic 5: Comparing Fractions (p. 46–47) ---
+      {
+        type: 'mcq',
+        difficulty: 'Hard',
+        topic: 'Comparing Fractions',
+        prompt: 'Which fraction is <strong>GREATER</strong>: ' + fracHTML(5, 6, 'frac-sm') + ' or ' + fracHTML(11, 12, 'frac-sm') + '?',
+        visual: () => `<div class="space-y-2 w-full">${svgFractionBar(5, 6, '#6366f1', '5/6', 34)}${svgFractionBar(11, 12, '#e11d48', '11/12', 34)}</div>`,
+        options: [
+          { label: fracHTML(5, 6, 'frac-lg'), value: '5/6' },
+          { label: fracHTML(11, 12, 'frac-lg'), value: '11/12' },
+          { label: 'They are equal', value: 'eq' },
+          { label: 'Cannot be compared', value: 'none' }
+        ],
+        answer: '11/12',
+        explanation: 'Convert 5/6 to twelfths: <strong>5/6 = 10/12</strong>. Since 11/12 &gt; 10/12, <strong>11/12</strong> is greater.'
+      },
+      {
+        type: 'mcq',
+        difficulty: 'Hard',
+        topic: 'Comparing Fractions',
+        prompt: 'Which fraction is <strong>SMALLER</strong>: ' + fracHTML(7, 8, 'frac-sm') + ' or ' + fracHTML(5, 6, 'frac-sm') + '?',
+        visual: () => `<div class="flex flex-wrap justify-center gap-6">${svgPieChart(7, 8, '#0ea5e9', 120)}${svgPieChart(5, 6, '#f59e0b', 120)}</div>`,
+        options: [
+          { label: fracHTML(7, 8, 'frac-lg'), value: '7/8' },
+          { label: fracHTML(5, 6, 'frac-lg'), value: '5/6' },
+          { label: 'They are equal', value: 'eq' },
+          { label: 'None of the above', value: 'none' }
+        ],
+        answer: '5/6',
+        explanation: 'Convert to twenty-fourths: <strong>7/8 = 21/24</strong> and <strong>5/6 = 20/24</strong>. So <strong>5/6</strong> is smaller.'
+      },
+      {
+        type: 'mcq',
+        difficulty: 'Challenge',
+        topic: 'Comparing Fractions',
+        prompt: 'Which fraction lies strictly <strong>between</strong> ' + fracHTML(2, 5, 'frac-sm') + ' and ' + fracHTML(3, 5, 'frac-sm') + '?',
+        visual: () => svgNumberLine(10, [4, 6], true),
+        options: [
+          { label: fracHTML(3, 10, 'frac-lg'), value: '3/10' },
+          { label: fracHTML(1, 2, 'frac-lg'), value: '1/2' },
+          { label: fracHTML(7, 10, 'frac-lg'), value: '7/10' },
+          { label: fracHTML(1, 4, 'frac-lg'), value: '1/4' }
+        ],
+        answer: '1/2',
+        explanation: '2/5 = 4/10 and 3/5 = 6/10. Right in the middle is 5/10, which simplifies to <strong>1/2</strong>.'
+      },
+      // --- Topic 6: Ordering Sets (p. 49) ---
+      {
+        type: 'mcq',
+        difficulty: 'Challenge',
+        topic: 'Ordering Fractions',
+        prompt: 'Arrange from <strong>smallest to greatest</strong>: ' + fracHTML(3, 4, 'frac-sm') + ', ' + fracHTML(2, 3, 'frac-sm') + ', ' + fracHTML(5, 6, 'frac-sm'),
+        visual: () => `<div class="space-y-2 w-full">${svgFractionBar(3, 4, '#6366f1', '3/4', 32)}${svgFractionBar(2, 3, '#0ea5e9', '2/3', 32)}${svgFractionBar(5, 6, '#10b981', '5/6', 32)}</div>`,
+        options: [
+          { label: `${fracHTML(2,3,'frac-sm')}, ${fracHTML(3,4,'frac-sm')}, ${fracHTML(5,6,'frac-sm')}`, value: 'A' },
+          { label: `${fracHTML(3,4,'frac-sm')}, ${fracHTML(2,3,'frac-sm')}, ${fracHTML(5,6,'frac-sm')}`, value: 'B' },
+          { label: `${fracHTML(2,3,'frac-sm')}, ${fracHTML(5,6,'frac-sm')}, ${fracHTML(3,4,'frac-sm')}`, value: 'C' },
+          { label: `${fracHTML(5,6,'frac-sm')}, ${fracHTML(3,4,'frac-sm')}, ${fracHTML(2,3,'frac-sm')}`, value: 'D' }
+        ],
+        answer: 'A',
+        explanation: 'Convert to twelfths: <strong>2/3 = 8/12</strong>, <strong>3/4 = 9/12</strong>, <strong>5/6 = 10/12</strong>. Order: <strong>2/3, 3/4, 5/6</strong>.'
+      },
+      {
+        type: 'mcq',
+        difficulty: 'Challenge',
+        topic: 'Ordering Fractions',
+        prompt: 'Arrange from <strong>greatest to smallest</strong>: ' + fracHTML(4, 5, 'frac-sm') + ', ' + fracHTML(7, 10, 'frac-sm') + ', ' + fracHTML(3, 4, 'frac-sm'),
+        visual: () => `<div class="space-y-2 w-full">${svgFractionBar(4, 5, '#e11d48', '4/5', 32)}${svgFractionBar(7, 10, '#f59e0b', '7/10', 32)}${svgFractionBar(3, 4, '#6366f1', '3/4', 32)}</div>`,
+        options: [
+          { label: `${fracHTML(4,5,'frac-sm')}, ${fracHTML(3,4,'frac-sm')}, ${fracHTML(7,10,'frac-sm')}`, value: 'A' },
+          { label: `${fracHTML(3,4,'frac-sm')}, ${fracHTML(4,5,'frac-sm')}, ${fracHTML(7,10,'frac-sm')}`, value: 'B' },
+          { label: `${fracHTML(4,5,'frac-sm')}, ${fracHTML(7,10,'frac-sm')}, ${fracHTML(3,4,'frac-sm')}`, value: 'C' },
+          { label: `${fracHTML(7,10,'frac-sm')}, ${fracHTML(3,4,'frac-sm')}, ${fracHTML(4,5,'frac-sm')}`, value: 'D' }
+        ],
+        answer: 'A',
+        explanation: 'Convert to twentieths: <strong>4/5 = 16/20</strong>, <strong>3/4 = 15/20</strong>, <strong>7/10 = 14/20</strong>. Greatest to smallest: <strong>4/5, 3/4, 7/10</strong>.'
+      },
+      // --- Topic 7: Adding Fractions (p. 51–52) ---
+      {
+        type: 'input',
+        difficulty: 'Hard',
+        topic: 'Adding Fractions',
+        prompt: 'Add in <strong>simplest form</strong>: ' + fracHTML(2, 5, 'frac-lg') + ' + ' + fracHTML(7, 15, 'frac-lg'),
+        visual: () => `<div class="space-y-2 w-full">${svgFractionBar(2, 5, '#6366f1', '2/5', 34)}${svgFractionBar(7, 15, '#10b981', '7/15', 34)}</div>`,
+        answerNum: 13,
+        answerDen: 15,
+        explanation: 'Convert 2/5 to 6/15. Then <strong>6/15 + 7/15 = 13/15</strong>.'
+      },
+      {
+        type: 'input',
+        difficulty: 'Hard',
+        topic: 'Adding Fractions',
+        prompt: 'Add in <strong>simplest form</strong>: ' + fracHTML(1, 3, 'frac-lg') + ' + ' + fracHTML(5, 12, 'frac-lg'),
+        visual: () => svgFractionBar(1, 3, '#0ea5e9', '1/3', 38),
+        answerNum: 3,
+        answerDen: 4,
+        explanation: 'Convert 1/3 to 4/12. Then <strong>4/12 + 5/12 = 9/12</strong>. Simplify by dividing by 3 → <strong>3/4</strong>.'
+      },
+      {
+        type: 'input',
+        difficulty: 'Challenge',
+        topic: 'Adding Fractions',
+        prompt: 'Add in <strong>simplest form</strong>: ' + fracHTML(3, 8, 'frac-lg') + ' + ' + fracHTML(1, 4, 'frac-lg'),
+        visual: () => svgPieChart(3, 8, '#8b5cf6', 120),
+        answerNum: 5,
+        answerDen: 8,
+        explanation: 'Convert 1/4 to 2/8. Then <strong>3/8 + 2/8 = 5/8</strong>.'
+      },
+      {
+        type: 'input',
+        difficulty: 'Challenge',
+        topic: 'Adding Fractions',
+        prompt: 'Add in <strong>simplest form</strong>: ' + fracHTML(1, 6, 'frac-lg') + ' + ' + fracHTML(7, 18, 'frac-lg'),
+        visual: () => svgFractionBar(7, 18, '#f59e0b', '7/18', 36),
+        answerNum: 5,
+        answerDen: 9,
+        explanation: 'Convert 1/6 to 3/18. Then <strong>3/18 + 7/18 = 10/18</strong>. Divide by 2 → <strong>5/9</strong>.'
+      },
+      // --- Topic 8: Subtracting Fractions (p. 54–55) ---
+      {
+        type: 'input',
+        difficulty: 'Hard',
+        topic: 'Subtracting Fractions',
+        prompt: 'Subtract in <strong>simplest form</strong>: ' + fracHTML(11, 12, 'frac-lg') + ' − ' + fracHTML(1, 4, 'frac-lg'),
+        visual: () => svgFractionBar(11, 12, '#e11d48', '11/12', 38),
+        answerNum: 2,
+        answerDen: 3,
+        explanation: 'Convert 1/4 to 3/12. Then <strong>11/12 − 3/12 = 8/12</strong>. Divide by 4 → <strong>2/3</strong>.'
+      },
+      {
+        type: 'input',
+        difficulty: 'Hard',
+        topic: 'Subtracting Fractions',
+        prompt: 'Subtract in <strong>simplest form</strong>: ' + fracHTML(9, 10, 'frac-lg') + ' − ' + fracHTML(2, 5, 'frac-lg'),
+        visual: () => svgFractionBar(9, 10, '#f43f5e', '9/10', 38),
+        answerNum: 1,
+        answerDen: 2,
+        explanation: 'Convert 2/5 to 4/10. Then <strong>9/10 − 4/10 = 5/10</strong>. Divide by 5 → <strong>1/2</strong>.'
+      },
+      {
+        type: 'input',
+        difficulty: 'Challenge',
+        topic: 'Subtracting Fractions',
+        prompt: 'Subtract in <strong>simplest form</strong>: ' + fracHTML(7, 9, 'frac-lg') + ' − ' + fracHTML(1, 3, 'frac-lg'),
+        visual: () => svgPieChart(7, 9, '#6366f1', 120),
+        answerNum: 4,
+        answerDen: 9,
+        explanation: 'Convert 1/3 to 3/9. Then <strong>7/9 − 3/9 = 4/9</strong>.'
+      },
+      // --- Topic 9: Multi-Step Word Problems (p. 49, 52, 55) ---
+      {
+        type: 'input',
+        difficulty: 'Challenge',
+        topic: 'Word Problem',
+        prompt: 'Caili drank ' + fracHTML(3, 8, 'frac-sm') + ' L of juice. David drank ' + fracHTML(1, 4, 'frac-sm') + ' L of juice. How much juice is <strong>LEFT</strong> from 1 L? (Simplest form)',
+        visual: () => svgPieChart(5, 8, '#0ea5e9', 130),
+        answerNum: 3,
+        answerDen: 8,
+        explanation: 'Total drunk: 3/8 + 1/4 = 3/8 + 2/8 = 5/8 L. Left: <strong>1 − 5/8 = 3/8</strong> L.'
+      },
+      {
+        type: 'input',
+        difficulty: 'Challenge',
+        topic: 'Multi-Step Problem',
+        prompt: 'Compute in <strong>simplest form</strong>: ' + fracHTML(5, 6, 'frac-lg') + ' − ' + fracHTML(1, 3, 'frac-lg') + ' + ' + fracHTML(1, 4, 'frac-lg'),
+        visual: () => `<div class="text-sm font-bold text-slate-600 bg-white px-4 py-2 rounded-lg border border-slate-200">Hint: Convert all fractions to twelfths (denominator 12) first!</div>`,
+        answerNum: 3,
+        answerDen: 4,
+        explanation: 'Convert to twelfths: <strong>10/12 − 4/12 + 3/12 = 9/12</strong>. Simplify by dividing by 3 → <strong>3/4</strong>.'
+      }
+    ];
+
+    let currentQIndex = 0;
+    let quizScore = 0;
+    let questionAnswered = false;
+
+    function loadQuestion(index) {
+      questionAnswered = false;
+      const q = quizQuestions[index];
+      document.getElementById('quiz-current-num').textContent = index + 1;
+      document.getElementById('quiz-progress-bar').style.width = `${((index + 1) / quizQuestions.length) * 100}%`;
+
+      const badge = document.getElementById('q-difficulty-badge');
+      badge.textContent = q.difficulty;
+      badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ' +
+        (q.difficulty === 'Challenge' ? 'bg-rose-100 text-rose-800' :
+         q.difficulty === 'Hard' ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800');
+
+      document.getElementById('q-topic-badge').textContent = q.topic;
+      document.getElementById('q-prompt').innerHTML = q.prompt;
+      document.getElementById('q-visual').innerHTML = q.visual();
+      document.getElementById('q-feedback').classList.add('hidden');
+      document.getElementById('q-next-btn').classList.add('hidden');
+
+      const optsEl = document.getElementById('q-options');
+      const inputEl = document.getElementById('q-input-area');
+      optsEl.innerHTML = '';
+
+      if (q.type === 'mcq') {
+        optsEl.classList.remove('hidden');
+        inputEl.classList.add('hidden');
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 font-semibold text-slate-800 transition flex items-center justify-center min-h-[68px]';
+          btn.innerHTML = opt.label;
+          btn.onclick = () => checkMcqAnswer(btn, opt.value, q);
+          optsEl.appendChild(btn);
+        });
+      } else {
+        optsEl.classList.add('hidden');
+        inputEl.classList.remove('hidden');
+        document.getElementById('q-input-num').value = '';
+        document.getElementById('q-input-den').value = '';
+        document.getElementById('q-input-submit').disabled = false;
+      }
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      const fb = document.getElementById('q-feedback');
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'rounded-xl p-4 sm:p-5 mb-5 border text-sm sm:text-base bg-emerald-50 border-emerald-200 text-emerald-900';
+        fb.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✓ Correct!</div><div>${explanation}</div>`;
+      } else {
+        fb.className = 'rounded-xl p-4 sm:p-5 mb-5 border text-sm sm:text-base bg-rose-50 border-rose-200 text-rose-900';
+        fb.innerHTML = `<div class="font-extrabold text-rose-700 mb-1">✗ Not quite right</div><div>${explanation}</div>`;
+      }
+      document.getElementById('q-next-btn').classList.remove('hidden');
+      document.getElementById('q-next-btn').textContent =
+        currentQIndex === quizQuestions.length - 1 ? 'See Results 🏆' : 'Next Question →';
+    }
+
+    function checkMcqAnswer(selectedBtn, value, q) {
+      if (questionAnswered) return;
+      questionAnswered = true;
+      const isCorrect = value === q.answer;
+      if (isCorrect) {
+        quizScore++;
+        document.getElementById('quiz-score').textContent = quizScore;
+        selectedBtn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+      } else {
+        selectedBtn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+      }
+      document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+      showFeedback(isCorrect, q.explanation);
+    }
+
+    function checkInputAnswer() {
+      if (questionAnswered) return;
+      const q = quizQuestions[currentQIndex];
+      const numVal = parseInt(document.getElementById('q-input-num').value, 10);
+      const denVal = parseInt(document.getElementById('q-input-den').value, 10);
+      if (isNaN(numVal) || isNaN(denVal) || denVal === 0) {
+        const fb = document.getElementById('q-feedback');
+        fb.classList.remove('hidden');
+        fb.className = 'rounded-xl p-3 mb-5 border text-sm bg-amber-50 border-amber-200 text-amber-800';
+        fb.textContent = 'Please enter valid numbers for both numerator and denominator.';
+        return;
+      }
+      questionAnswered = true;
+      document.getElementById('q-input-submit').disabled = true;
+      const isExact = (numVal === q.answerNum && denVal === q.answerDen);
+      if (isExact) {
+        quizScore++;
+        document.getElementById('quiz-score').textContent = quizScore;
+      }
+      showFeedback(isExact, q.explanation);
+    }
+
+    function nextQuestion() {
+      if (currentQIndex < quizQuestions.length - 1) {
+        currentQIndex++;
+        loadQuestion(currentQIndex);
+      } else {
+        document.getElementById('quiz-card').classList.add('hidden');
+        document.getElementById('quiz-results').classList.remove('hidden');
+        document.getElementById('final-score').textContent = quizScore;
+        const pct = Math.round((quizScore / quizQuestions.length) * 100);
+        document.getElementById('result-message').textContent =
+          pct >= 85 ? 'Outstanding mastery of Fractions! Ready for Three in a Row!' :
+          pct >= 60 ? 'Good job! Review any tricky explanations and try again.' :
+          'Keep practicing! Check the Study Notes tab and give it another shot.';
+      }
+    }
+
+    function restartQuiz() {
+      currentQIndex = 0;
+      quizScore = 0;
+      document.getElementById('quiz-score').textContent = '0';
+      document.getElementById('quiz-results').classList.add('hidden');
+      document.getElementById('quiz-card').classList.remove('hidden');
+      loadQuestion(0);
+    }
+
+    // ============================================================
+    // 4. THREE IN A ROW MINI-GAME (Exact Textbook 5x5 Board)
+    // ============================================================
+    const boardData = [
+      [[4,20], [9,15], [4,12], [4,8],  [20,24]],
+      [[12,16],[6,9],  [3,18], [8,20], [7,14]],
+      [[10,15],[7,21], [4,24], [9,12], [15,25]],
+      [[12,18],[10,20],[8,12], [3,9],  [20,24]],
+      [[12,20],[20,30],[3,12], [12,15],[6,18]]
+    ];
+
+    // Simplified fraction cards (denominators 2-6 matching board equivalents)
+    const deckCards = [
+      [1,2], [1,3], [2,3], [1,4], [3,4], [1,5], [2,5], [3,5], [4,5], [1,6], [5,6]
+    ];
+
+    let boardOwners = Array(5).fill(null).map(() => Array(5).fill(null)); // 'red' | 'blue' | null
+    let currentPlayer = 'red';
+    let currentCard = null;
+    let gameMode = 'ai'; // 'ai' or '2p'
+    let gameOver = false;
+    let showHints = false;
+    let winCoords = [];
+
+    function isEquivalent(f1, f2) {
+      return f1[0] * f2[1] === f2[0] * f1[1];
+    }
+
+    function setGameMode(mode) {
+      gameMode = mode;
+      document.getElementById('mode-ai').className = mode === 'ai'
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-bold transition text-slate-600';
+      document.getElementById('mode-2p').className = mode === '2p'
+        ? 'flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm'
+        : 'flex-1 py-1.5 rounded-lg text-xs font-bold transition text-slate-600';
+      resetGame();
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById('game-board');
+      boardEl.innerHTML = '';
+      let redCount = 0;
+      let blueCount = 0;
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const [n, d] = boardData[r][c];
+          const owner = boardOwners[r][c];
+          if (owner === 'red') redCount++;
+          if (owner === 'blue') blueCount++;
+
+          const isMatch = currentCard && isEquivalent(boardData[r][c], currentCard);
+          const isWin = winCoords.some(p => p[0] === r && p[1] === c);
+
+          const cell = document.createElement('button');
+          cell.className = `relative aspect-square rounded-xl border-2 flex flex-col items-center justify-center font-bold transition-all select-none ` +
+            (isWin ? 'win-cell ' : 'border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 ') +
+            (showHints && isMatch && !gameOver ? 'cell-highlight ' : '');
+
+          cell.innerHTML = fracHTML(n, d, 'frac-lg text-slate-800');
+          if (owner) {
+            const disc = document.createElement('div');
+            disc.className = `absolute inset-2 rounded-full opacity-90 flex items-center justify-center text-white text-xs font-extrabold ${owner === 'red' ? 'counter-red' : 'counter-blue'}`;
+            disc.innerHTML = fracHTML(n, d, 'frac-sm text-white');
+            cell.appendChild(disc);
+          }
+
+          cell.onclick = () => handleCellClick(r, c);
+          boardEl.appendChild(cell);
+        }
+      }
+      document.getElementById('count-red').textContent = redCount;
+      document.getElementById('count-blue').textContent = blueCount;
+    }
+
+    function updateTurnBanner() {
+      const banner = document.getElementById('turn-banner');
+      const dot = document.getElementById('turn-dot');
+      const text = document.getElementById('turn-text');
+      if (currentPlayer === 'red') {
+        banner.className = 'flex items-center justify-between p-3 rounded-xl border-2 border-rose-200 bg-rose-50 mb-4';
+        dot.className = 'w-5 h-5 rounded-full counter-red';
+        text.className = 'text-sm font-bold text-rose-800';
+        text.textContent = "Red Player's Turn";
+      } else {
+        banner.className = 'flex items-center justify-between p-3 rounded-xl border-2 border-blue-200 bg-blue-50 mb-4';
+        dot.className = 'w-5 h-5 rounded-full counter-blue';
+        text.className = 'text-sm font-bold text-blue-800';
+        text.textContent = gameMode === 'ai' ? "Computer's Turn (Blue)" : "Blue Player's Turn";
+      }
+    }
+
+    function drawCard() {
+      if (gameOver) return;
+      const pick = deckCards[Math.floor(Math.random() * deckCards.length)];
+      currentCard = pick;
+      document.getElementById('drawn-card-display').innerHTML =
+        `<div class="bg-white text-slate-900 rounded-xl px-6 py-2 shadow-md">${fracHTML(pick[0], pick[1], 'frac-xl')}</div>`;
+      document.getElementById('game-message').textContent = `Find an equivalent fraction to ${pick[0]}/${pick[1]} on the board!`;
+      renderBoard();
+    }
+
+    function toggleHint() {
+      showHints = !showHints;
+      document.getElementById('btn-toggle-hint').classList.toggle('bg-amber-200', showHints);
+      renderBoard();
+    }
+
+    function checkWin(player) {
+      const dirs = [[0,1], [1,0], [1,1], [1,-1]];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (boardOwners[r][c] !== player) continue;
+          for (const [dr, dc] of dirs) {
+            const line = [[r, c]];
+            for (let k = 1; k < 3; k++) {
+              const nr = r + dr * k;
+              const nc = c + dc * k;
+              if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5 && boardOwners[nr][nc] === player) {
+                line.push([nr, nc]);
+              }
+            }
+            if (line.length === 3) return line;
+          }
+        }
+      }
+      return null;
+    }
+
+    function handleCellClick(r, c) {
+      if (gameOver) return;
+      if (gameMode === 'ai' && currentPlayer === 'blue') return;
+      if (!currentCard) {
+        document.getElementById('game-message').textContent = 'Please click "Draw Card" first!';
+        return;
+      }
+
+      const target = boardData[r][c];
+      if (!isEquivalent(target, currentCard)) {
+        document.getElementById('game-message').textContent =
+          `Not equivalent! ${target[0]}/${target[1]} ≠ ${currentCard[0]}/${currentCard[1]}. Try again.`;
+        return;
+      }
+
+      boardOwners[r][c] = currentPlayer;
+      const winLine = checkWin(currentPlayer);
+      if (winLine) {
+        gameOver = true;
+        winCoords = winLine;
+        document.getElementById('game-message').textContent =
+          `${currentPlayer === 'red' ? 'Red Player' : 'Blue Player'} wins with 3 in a row!`;
+        renderBoard();
+        return;
+      }
+
+      // Switch turn
+      currentCard = null;
+      document.getElementById('drawn-card-display').innerHTML =
+        `<span class="text-sm text-indigo-200 italic">Draw next card!</span>`;
+      currentPlayer = currentPlayer === 'red' ? 'blue' : 'red';
+      updateTurnBanner();
+      renderBoard();
+
+      if (gameMode === 'ai' && currentPlayer === 'blue' && !gameOver) {
+        setTimeout(aiTurn, 700);
+      }
+    }
+
+    function aiTurn() {
+      if (gameOver) return;
+      const pick = deckCards[Math.floor(Math.random() * deckCards.length)];
+      currentCard = pick;
+      document.getElementById('drawn-card-display').innerHTML =
+        `<div class="bg-white text-slate-900 rounded-xl px-6 py-2 shadow-md">${fracHTML(pick[0], pick[1], 'frac-xl')}</div>`;
+      renderBoard();
+
+      const validCells = [];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (isEquivalent(boardData[r][c], pick) && boardOwners[r][c] !== 'blue') {
+            validCells.push([r, c]);
+          }
+        }
+      }
+
+      setTimeout(() => {
+        if (validCells.length > 0) {
+          const [rr, cc] = validCells[Math.floor(Math.random() * validCells.length)];
+          boardOwners[rr][cc] = 'blue';
+          const winLine = checkWin('blue');
+          if (winLine) {
+            gameOver = true;
+            winCoords = winLine;
+            document.getElementById('game-message').textContent = 'Computer (Blue) wins with 3 in a row!';
+            renderBoard();
+            return;
+          }
+          document.getElementById('game-message').textContent =
+            `Computer matched ${pick[0]}/${pick[1]} with ${boardData[rr][cc][0]}/${boardData[rr][cc][1]}. Your turn!`;
+        }
+        currentCard = null;
+        currentPlayer = 'red';
+        updateTurnBanner();
+        renderBoard();
+      }, 850);
+    }
+
+    function resetGame() {
+      boardOwners = Array(5).fill(null).map(() => Array(5).fill(null));
+      currentPlayer = 'red';
+      currentCard = null;
+      gameOver = false;
+      winCoords = [];
+      document.getElementById('drawn-card-display').innerHTML =
+        `<span class="text-sm text-indigo-200 italic">Click "Draw Card" to start!</span>`;
+      document.getElementById('game-message').textContent = '';
+      updateTurnBanner();
+      renderBoard();
+    }
+
+    // Initialize everything on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initNoteVisuals();
+      loadQuestion(0);
+      renderBoard();
+    });
+  </script>
+</body>
+</html>
